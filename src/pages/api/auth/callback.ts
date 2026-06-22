@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getOAuthClient } from '../../../lib/google';
+import { exchangeCode } from '../../../lib/google';
 import { writeSession } from '../../../lib/session';
 
 export const prerender = false;
@@ -13,8 +13,7 @@ export const GET: APIRoute = async ({ url, cookies, redirect }) => {
   }
 
   try {
-    const auth = getOAuthClient();
-    const { tokens } = await auth.getToken(code);
+    const tokens = await exchangeCode(code);
     writeSession(cookies, tokens);
     return redirect('/');
   } catch (e) {

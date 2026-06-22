@@ -1,6 +1,5 @@
 import crypto from 'node:crypto';
 import type { AstroCookies } from 'astro';
-import type { Auth } from 'googleapis';
 import { env } from './env';
 
 /**
@@ -11,8 +10,15 @@ import { env } from './env';
 
 export const SESSION_COOKIE = 'rc_session';
 
-/** Mismo shape que las credenciales de google-auth-library. */
-export type SessionTokens = Auth.Credentials;
+/** Tokens de OAuth de Google que persistimos en la cookie. */
+export interface SessionTokens {
+  access_token?: string;
+  refresh_token?: string;
+  /** epoch ms en el que caduca el access_token */
+  expiry_date?: number;
+  scope?: string;
+  token_type?: string;
+}
 
 /** Deriva una clave de 32 bytes a partir del SESSION_SECRET. */
 function getKey(): Buffer {

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /$
+Allow: /favicon.svg
+# Rutas privadas / de API no deben rastrearse
+Disallow: /api/
+
+Sitemap: https://rcalendar.adesigns7.workers.dev/sitemap.xml

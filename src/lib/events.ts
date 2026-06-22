@@ -1,4 +1,12 @@
-import type { calendar_v3 } from 'googleapis';
+/** Evento tal como lo devuelve/acepta la Google Calendar API (subset que usamos). */
+export interface GoogleEvent {
+  id?: string;
+  summary?: string;
+  description?: string;
+  colorId?: string;
+  start?: { date?: string; dateTime?: string };
+  end?: { date?: string; dateTime?: string };
+}
 
 /** Forma simplificada de evento que usa el frontend. */
 export interface CalendarEvent {
@@ -24,7 +32,7 @@ export interface EventInput {
 }
 
 /** Convierte un evento de la Google Calendar API al shape del frontend. */
-export function normalizeEvent(e: calendar_v3.Schema$Event): CalendarEvent {
+export function normalizeEvent(e: GoogleEvent): CalendarEvent {
   const allDay = Boolean(e.start?.date);
   return {
     id: e.id ?? '',
@@ -38,8 +46,8 @@ export function normalizeEvent(e: calendar_v3.Schema$Event): CalendarEvent {
 }
 
 /** Construye el cuerpo de evento para la Google Calendar API a partir del input. */
-export function toGoogleEvent(input: EventInput): calendar_v3.Schema$Event {
-  const body: calendar_v3.Schema$Event = {
+export function toGoogleEvent(input: EventInput): GoogleEvent {
+  const body: GoogleEvent = {
     summary: input.title,
     description: input.description || undefined,
     colorId: input.colorId || undefined,

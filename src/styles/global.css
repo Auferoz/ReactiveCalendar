@@ -1,1 +1,169 @@
 @import "tailwindcss";
+
+/* ----------------------------------------------------------------------------
+   ReactiveCalendar — "Midnight Aurora" design system
+   Dark, glassmorphic, emerald-accented. Tailwind v4 CSS-first tokens.
+---------------------------------------------------------------------------- */
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  /* Ink surfaces */
+  --color-ink-950: #07080b;
+  --color-ink-900: #0a0c11;
+  --color-ink-800: #11141b;
+
+  /* Blue hero accent */
+  --color-accent: #3482d3;
+  --color-accent-soft: #62a3e3;
+  --color-accent-deep: #1f5fa8;
+  /* Texto legible (AA) sobre fondos de acento */
+  --color-on-accent: #041124;
+
+  /* Aurora atmosphere */
+  --color-aurora-teal: #2dd4bf;
+  --color-aurora-violet: #818cf8;
+  --color-aurora-rose: #fb7185;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-ink-950);
+    color: #f4f4f5;
+    min-height: 100dvh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Aurora glow — fixed, decorative, drawn once behind everything. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(46rem 46rem at 12% -8%, color-mix(in oklab, var(--color-aurora-teal) 22%, transparent), transparent 60%),
+      radial-gradient(40rem 40rem at 100% 0%, color-mix(in oklab, var(--color-aurora-violet) 20%, transparent), transparent 55%),
+      radial-gradient(48rem 48rem at 78% 108%, color-mix(in oklab, var(--color-aurora-rose) 14%, transparent), transparent 60%);
+    filter: saturate(1.1);
+  }
+
+  /* Fine grain texture for depth. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.035;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-accent) 35%, transparent);
+    color: #fff;
+  }
+
+  /* Foco visible consistente para teclado en todos los interactivos. */
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Enlace "saltar al contenido": oculto hasta recibir foco. */
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(-150%);
+    z-index: 100;
+    padding: 0.6rem 1.1rem;
+    border-radius: 0.75rem;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: transform 0.2s ease;
+  }
+  .skip-link:focus {
+    transform: translateX(-50%) translateY(0);
+    outline: none;
+  }
+
+  /* Slim, themed scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+  }
+}
+
+@layer components {
+  /* Frosted glass surface used across cards, popovers, modals. */
+  .glass {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  }
+
+  .glass-hover {
+    transition: border-color 0.25s ease, background-color 0.25s ease,
+      transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .glass-hover:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: color-mix(in oklab, var(--color-accent) 45%, transparent);
+    transform: translateY(-2px);
+  }
+
+  /* Glowing primary button */
+  .btn-accent {
+    background: linear-gradient(180deg, var(--color-accent-soft), var(--color-accent));
+    color: var(--color-on-accent);
+    box-shadow: 0 8px 24px -8px color-mix(in oklab, var(--color-accent) 70%, transparent);
+    transition: filter 0.2s ease, transform 0.15s ease;
+  }
+  .btn-accent:hover { filter: brightness(1.08); }
+  .btn-accent:active { transform: scale(0.97); }
+}
+
+/* ------------------------------- Motion --------------------------------- */
+@keyframes rc-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes rc-pop {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes rc-pulse-ring {
+  0%   { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-accent) 55%, transparent); }
+  70%  { box-shadow: 0 0 0 6px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+.animate-fade-up { animation: rc-fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.animate-pop { animation: rc-pop 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.today-ring { animation: rc-pulse-ring 2.4s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getCalendarClient, NotAuthenticatedError } from '../../../lib/google';
+import { patchEvent, deleteEvent, NotAuthenticatedError } from '../../../lib/google';
 import { normalizeEvent, toGoogleEvent, type EventInput } from '../../../lib/events';
 
 export const prerender = false;
@@ -25,16 +25,9 @@ export const PATCH: APIRoute = async ({ params, request, cookies }) => {
     const id = params.id;
     if (!id) return json({ error: 'missing_id' }, 400);
 
-    const calendar = await getCalendarClient(cookies);
     const input = (await request.json()) as EventInput;
-
-    const res = await calendar.events.patch({
-      calendarId: 'primary',
-      eventId: id,
-      requestBody: toGoogleEvent(input),
-    });
-
-    return json({ event: normalizeEvent(res.data) });
+    const updated = await patchEvent(cookies, id, toGoogleEvent(input));
+    return json({ event: normalizeEvent(updated) });
   } catch (e) {
     return handleError(e);
   }
@@ -46,9 +39,7 @@ export const DELETE: APIRoute = async ({ params, cookies }) => {
     const id = params.id;
     if (!id) return json({ error: 'missing_id' }, 400);
 
-    const calendar = await getCalendarClient(cookies);
-    await calendar.events.delete({ calendarId: 'primary', eventId: id });
-
+    await deleteEvent(cookies, id);
     return json({ ok: true });
   } catch (e) {
     return handleError(e);

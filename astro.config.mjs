@@ -9,6 +9,8 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   output: 'server',
 
+  site: 'https://rcalendar.adesigns7.workers.dev',
+
   integrations: [react()],
 
   // El adaptador (v14, sobre @cloudflare/vite-plugin) emula el runtime de

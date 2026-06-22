@@ -1,0 +1,12 @@
+{
+  "name": "ReactiveCalendar",
+  "short_name": "ReactiveCalendar",
+  "description": "Calendario anual dinámico conectado a Google Calendar.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07080b",
+  "theme_color": "#07080b",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

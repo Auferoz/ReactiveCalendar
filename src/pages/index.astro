@@ -1,10 +1,190 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import CalendarApp from '../components/calendar/CalendarApp';
+import { isAuthenticated } from '../lib/google';
 
 export const prerender = false;
+
+const loggedIn = isAuthenticated(Astro.cookies);
+
+const features = [
+  {
+    title: 'El año completo de un vistazo',
+    body: 'Visualiza los 12 meses a la vez con indicadores de densidad de eventos y salta a cualquier día con un clic.',
+  },
+  {
+    title: 'Sincronizado con Google Calendar',
+    body: 'Conecta tu cuenta y trabaja sobre tu calendario real: lo que cambias aquí se refleja al instante en Google.',
+  },
+  {
+    title: 'Crear, editar y eliminar',
+    body: 'Gestiona eventos sin fricción desde un panel rápido, con eventos de día completo o con horario.',
+  },
+  {
+    title: 'Navegación instantánea',
+    body: 'Cambia de año, mes y día con un salto rápido y atajos de teclado (← → para moverte, T para hoy).',
+  },
+];
+
+const faqs = [
+  {
+    q: '¿Qué es ReactiveCalendar?',
+    a: 'ReactiveCalendar es un calendario anual dinámico que se conecta con Google Calendar para ver, crear, editar y eliminar eventos. Muestra los 12 meses del año a la vez y permite cambiar de año, mes y día al instante.',
+  },
+  {
+    q: '¿Necesito una cuenta de Google?',
+    a: 'Sí. ReactiveCalendar usa el inicio de sesión de Google para acceder de forma segura a tu Google Calendar mediante OAuth. No se almacenan tus eventos en servidores propios: se leen y escriben directamente en tu calendario.',
+  },
+  {
+    q: '¿Mis datos están seguros?',
+    a: 'Sí. La sesión se guarda en una cookie cifrada y la comunicación con Google se hace con tokens OAuth. La aplicación solo solicita el permiso necesario para gestionar tu calendario.',
+  },
+  {
+    q: '¿Puedo ver todo el año en una sola pantalla?',
+    a: 'Sí. La vista de año muestra los 12 meses simultáneamente. Desde ahí puedes entrar a la vista de mes o de día para gestionar los eventos en detalle.',
+  },
+  {
+    q: '¿Cuánto cuesta?',
+    a: 'ReactiveCalendar es gratuito. Solo necesitas conectar tu cuenta de Google para empezar a usarlo.',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      name: 'ReactiveCalendar',
+      url: Astro.site?.href,
+      applicationCategory: 'ProductivityApplication',
+      operatingSystem: 'Web',
+      description:
+        'Calendario anual dinámico que se conecta con Google Calendar para ver, crear, editar y eliminar eventos, con vista de año completo y navegación rápida entre año, mes y día.',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      featureList: features.map((f) => f.title),
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+  ],
+};
 ---
 
 <Layout>
-	<CalendarApp client:load />
+	<Fragment slot="head">
+		<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+	</Fragment>
+
+	{
+		loggedIn ? (
+			<CalendarApp client:load />
+		) : (
+			<main id="main" class="mx-auto max-w-[1320px] px-5 py-10 sm:px-8">
+				{/* Nav */}
+				<nav class="mb-16 flex items-center justify-between" aria-label="Principal">
+					<span class="flex items-center gap-2.5">
+						<span class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-accent" aria-hidden="true">
+							<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.5 4.5 3 7 7.5 7.5C15 10 12.5 12.5 12 17c-.5-4.5-3-7-7.5-7.5C9 9 11.5 6.5 12 2Z"/></svg>
+						</span>
+						<span class="font-display text-xl font-semibold tracking-tight">
+							Reactive<span class="text-accent">Calendar</span>
+						</span>
+					</span>
+					<a href="/api/auth/login" class="btn-accent rounded-xl px-4 py-2 text-sm font-semibold">
+						Iniciar sesión
+					</a>
+				</nav>
+
+				{/* Hero */}
+				<section class="mx-auto max-w-3xl text-center">
+					<p class="mb-4 inline-block rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-zinc-300">
+						Google Calendar, todo tu año en una vista
+					</p>
+					<h1 class="font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+						Tu año entero,<br /><span class="text-accent">conectado y dinámico</span>
+					</h1>
+					<p class="mx-auto mt-6 max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+						ReactiveCalendar muestra los 12 meses de un vistazo y te conecta con tu Google
+						Calendar para crear, editar y eliminar eventos en segundos. Cambia de año, mes y
+						día al instante.
+					</p>
+					<div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+						<a href="/api/auth/login" class="btn-accent inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold">
+							Conectar con Google
+						</a>
+						<a href="#features" class="rounded-xl border border-white/10 px-6 py-3 text-sm font-medium text-zinc-300 transition-colors hover:border-accent/40 hover:text-white">
+							Ver qué hace
+						</a>
+					</div>
+				</section>
+
+				{/* Features */}
+				<section id="features" class="mt-24" aria-labelledby="features-title">
+					<h2 id="features-title" class="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+						Diseñado para moverte rápido
+					</h2>
+					<div class="mt-8 grid gap-4 sm:grid-cols-2">
+						{features.map((f) => (
+							<article class="glass rounded-2xl p-6">
+								<h3 class="font-display text-lg font-semibold">{f.title}</h3>
+								<p class="mt-2 text-sm leading-relaxed text-zinc-400">{f.body}</p>
+							</article>
+						))}
+					</div>
+				</section>
+
+				{/* How it works */}
+				<section class="mt-24" aria-labelledby="how-title">
+					<h2 id="how-title" class="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+						Cómo funciona
+					</h2>
+					<ol class="mt-8 grid gap-4 sm:grid-cols-3">
+						{[
+							['1', 'Conecta tu Google', 'Inicia sesión con Google y autoriza el acceso a tu calendario.'],
+							['2', 'Explora tu año', 'Navega los 12 meses, entra al mes o al día y revisa tus eventos.'],
+							['3', 'Gestiona eventos', 'Crea, edita o elimina; los cambios se guardan en Google Calendar.'],
+						].map(([n, t, d]) => (
+							<li class="glass rounded-2xl p-6">
+								<span class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 font-display font-bold text-accent" aria-hidden="true">{n}</span>
+								<h3 class="mt-4 font-display text-lg font-semibold">{t}</h3>
+								<p class="mt-2 text-sm leading-relaxed text-zinc-400">{d}</p>
+							</li>
+						))}
+					</ol>
+				</section>
+
+				{/* FAQ */}
+				<section class="mt-24" aria-labelledby="faq-title">
+					<h2 id="faq-title" class="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+						Preguntas frecuentes
+					</h2>
+					<div class="mt-8 space-y-3">
+						{faqs.map((f) => (
+							<details class="glass group rounded-2xl p-5">
+								<summary class="flex cursor-pointer list-none items-center justify-between font-medium text-zinc-100">
+									{f.q}
+									<span class="text-accent transition-transform group-open:rotate-45" aria-hidden="true">
+										<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>
+									</span>
+								</summary>
+								<p class="mt-3 text-sm leading-relaxed text-zinc-400">{f.a}</p>
+							</details>
+						))}
+					</div>
+				</section>
+
+				<footer class="mt-24 border-t border-white/8 pt-8 text-center text-sm text-zinc-500">
+					<p>
+						ReactiveCalendar — calendario anual conectado a Google Calendar.
+						<a href="/api/auth/login" class="ml-1 font-medium text-accent hover:underline">Empezar ahora</a>
+					</p>
+				</footer>
+			</main>
+		)
+	}
 </Layout>

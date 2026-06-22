@@ -3,7 +3,8 @@
 Calendario anual dinámico que se conecta con **Google Calendar** para listar, crear, editar y
 eliminar eventos. Vista de **año** con zoom a **mes** y **día**.
 
-Stack: Astro 7 (SSR, `@astrojs/cloudflare`) · React (islas) · Tailwind v4 · `googleapis`.
+Stack: Astro 7 (SSR, `@astrojs/cloudflare`) · React (islas) · Tailwind v4 · API de Google
+por `fetch` (sin SDK de Node, para compatibilidad con Workers).
 Despliegue: **Cloudflare Workers**.
 
 ## 1. Configurar Google Cloud
@@ -41,12 +42,15 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 ```sh
 bun install
-astro dev --background     # arranca el servidor en segundo plano
+bun run dev     # arranca el servidor en http://localhost:4321
 ```
 
 Abre `http://localhost:4321`, pulsa **Conectar con Google** y autoriza el acceso.
 
-Gestión del servidor en background: `astro dev status`, `astro dev logs`, `astro dev stop`.
+> Nota: el script `dev` fija `ASTRO_DEV_BACKGROUND=1` a propósito. Astro 7 detecta si corre
+> dentro de un agente de IA y, en ese caso, intenta lanzarse en segundo plano; ese modo tiene
+> un bug de PID en Windows que provoca `"Dev server failed to start within 30s"` (el servidor
+> en realidad sí arranca). Forzar esa variable hace que corra siempre en primer plano.
 
 ## 4. Desplegar en Cloudflare Workers
 
@@ -78,7 +82,7 @@ Navegador (React islands)
    │  fetch  /api/events (GET/POST/PATCH/DELETE)
    ▼
 Astro SSR (@astrojs/node) ── cookie httpOnly cifrada con tokens OAuth
-   │  googleapis (OAuth2 + auto-refresh)
+   │  fetch → API REST de Google (OAuth2 + auto-refresh)
    ▼
 Google Calendar API
 ```

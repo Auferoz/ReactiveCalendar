@@ -8,6 +8,8 @@ import {
   isToday,
   monthMatrix,
 } from '../../lib/dates';
+import { eventColor } from './colors';
+import { Plus } from './Icons';
 
 interface Props {
   year: number;
@@ -29,58 +31,87 @@ export default function MonthView({
   const weeks = monthMatrix(year, month);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-xs font-medium text-slate-500">
+    <div className="glass overflow-hidden rounded-2xl">
+      <div className="grid grid-cols-7 border-b border-white/8 text-center text-xs font-semibold uppercase tracking-wide text-zinc-400">
         {WEEKDAY_LABELS.map((d) => (
-          <div key={d} className="py-2">{d}</div>
+          <div key={d} className="py-3">{d}</div>
         ))}
       </div>
+
       <div className="grid grid-cols-7">
         {weeks.flat().map((day) => {
           const inMonth = day.getMonth() === month;
           const dayEvents = eventsForDay(events, day);
+          const today = isToday(day);
           return (
             <div
               key={dateKey(day)}
               className={[
-                'group min-h-[96px] border-b border-r border-slate-100 p-1.5',
-                inMonth ? 'bg-white' : 'bg-slate-50/60',
+                'group relative min-h-[104px] border-b border-r border-white/5 p-1.5 transition-colors',
+                inMonth ? 'hover:bg-white/[0.03]' : 'bg-black/20',
               ].join(' ')}
             >
               <div className="flex items-center justify-between">
                 <button
                   onClick={() => onSelectDay(day)}
+                  aria-current={today ? 'date' : undefined}
+                  aria-label={`${day.getDate()} de ${MONTH_NAMES[day.getMonth()]}${
+                    dayEvents.length ? `, ${dayEvents.length} evento${dayEvents.length > 1 ? 's' : ''}` : ''
+                  }${today ? ' (hoy)' : ''}`}
                   className={[
-                    'flex h-6 w-6 items-center justify-center rounded-full text-xs',
-                    isToday(day) ? 'bg-indigo-600 font-bold text-white' : 'text-slate-600 hover:bg-slate-100',
-                    !inMonth ? 'text-slate-300' : '',
+                    'flex h-7 w-7 items-center justify-center rounded-lg text-xs tabular-nums transition-colors',
+                    today
+                      ? 'today-ring bg-accent font-bold text-[#041124]'
+                      : inMonth
+                        ? 'text-zinc-300 hover:bg-white/10 hover:text-white'
+                        : 'text-zinc-700',
                   ].join(' ')}
                 >
                   {day.getDate()}
                 </button>
-                <button
-                  onClick={() => onCreate(day)}
-                  className="hidden h-5 w-5 items-center justify-center rounded text-slate-400 hover:bg-indigo-50 hover:text-indigo-600 group-hover:flex"
-                  title="Nuevo evento"
-                >
-                  +
-                </button>
-              </div>
-              <div className="mt-1 space-y-0.5">
-                {dayEvents.slice(0, 3).map((e) => (
+                {inMonth && (
                   <button
-                    key={e.id}
-                    onClick={() => onSelectEvent(e)}
-                    className="block w-full truncate rounded bg-indigo-100 px-1 py-0.5 text-left text-[11px] text-indigo-800 hover:bg-indigo-200"
+                    onClick={() => onCreate(day)}
+                    aria-label="Nuevo evento"
+                    className="rounded-md p-1 text-zinc-600 opacity-0 transition-opacity hover:bg-accent/15 hover:text-accent group-hover:opacity-100"
                   >
-                    {!e.allDay && <span className="mr-1 text-indigo-500">{formatTime(e.start)}</span>}
-                    {e.title}
+                    <Plus width={14} height={14} />
                   </button>
-                ))}
+                )}
+              </div>
+
+              <div className="mt-1 space-y-1">
+                {dayEvents.slice(0, 3).map((e) => {
+                  const c = eventColor(e.colorId);
+                  return (
+                    <button
+                      key={e.id}
+                      onClick={() => onSelectEvent(e)}
+                      aria-label={`${e.title}${e.allDay ? ', todo el día' : `, ${formatTime(e.start)}`}. Editar`}
+                      style={{
+                        backgroundColor: `color-mix(in oklab, ${c} 18%, transparent)`,
+                        color: c,
+                      }}
+                      className="flex w-full items-center gap-1 truncate rounded-md px-1.5 py-0.5 text-left text-[11px] font-medium transition-transform hover:scale-[1.02]"
+                    >
+                      <span
+                        className="h-1.5 w-1.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: c }}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">
+                        {!e.allDay && (
+                          <span className="mr-1 opacity-70 tabular-nums">{formatTime(e.start)}</span>
+                        )}
+                        {e.title}
+                      </span>
+                    </button>
+                  );
+                })}
                 {dayEvents.length > 3 && (
                   <button
                     onClick={() => onSelectDay(day)}
-                    className="px-1 text-[10px] text-slate-500 hover:underline"
+                    className="px-1.5 text-[10px] font-medium text-zinc-500 hover:text-accent"
                   >
                     +{dayEvents.length - 3} más
                   </button>
@@ -90,9 +121,6 @@ export default function MonthView({
           );
         })}
       </div>
-      <p className="px-3 py-2 text-center text-xs text-slate-400">
-        {MONTH_NAMES[month]} {year}
-      </p>
     </div>
   );
 }
