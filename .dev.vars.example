@@ -1,0 +1,16 @@
+# Variables para desarrollo local con el runtime de Cloudflare.
+# Copia este archivo a `.dev.vars` (NO se commitea) y rellena los valores.
+# En PRODUCCIÓN estas mismas claves se configuran en el dashboard de Cloudflare
+# (Workers & Pages → tu proyecto → Settings → Variables and Secrets) como Secret.
+
+# Google Cloud Console → APIs y servicios → Credenciales → ID de cliente OAuth
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# Debe coincidir EXACTAMENTE con un "Authorized redirect URI" del cliente OAuth.
+# Local: el de abajo. En producción usa https://TU-PROYECTO.workers.dev/api/auth/callback
+GOOGLE_REDIRECT_URI=http://localhost:4321/api/auth/callback
+
+# Secreto para cifrar la cookie de sesión. Genera uno con:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+SESSION_SECRET=

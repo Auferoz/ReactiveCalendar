@@ -1,0 +1,10 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CalendarApp from '../components/calendar/CalendarApp';
+
+export const prerender = false;
+---
+
+<Layout>
+	<CalendarApp client:load />
+</Layout>

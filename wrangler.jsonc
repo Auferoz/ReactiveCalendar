@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "reactivecalendar",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2025-05-21",
+  // Habilita node:crypto y node:buffer, usados para cifrar la cookie de sesión.
+  "compatibility_flags": ["nodejs_compat"]
+  // Los secretos (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SESSION_SECRET,
+  // GOOGLE_REDIRECT_URI) NO van aquí: en local se ponen en `.dev.vars` y en
+  // producción en el dashboard de Cloudflare (Settings → Variables and Secrets)
+  // o con `wrangler secret put <CLAVE>`.
+}
